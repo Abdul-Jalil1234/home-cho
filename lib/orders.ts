@@ -55,11 +55,15 @@ export type NewOrder = {
   transferReference?: string;
   walkIn?: boolean;
   paid?: boolean;
+  /** Walk-in only: the amount actually charged, if it differs from the menu total. */
+  amount?: number;
   by: string;
 };
 
 export async function createOrder(input: NewOrder): Promise<{ id: string; orderNumber: string }> {
-  const { lines, total } = await priceItems(input.items, !!input.walkIn);
+  const priced = await priceItems(input.items, !!input.walkIn);
+  const { lines } = priced;
+  const total = input.walkIn && input.amount !== undefined ? round2(input.amount) : priced.total;
   const uuid = crypto.randomUUID();
   const id = `private.order.${uuid}`;
   const now = new Date().toISOString();
@@ -165,7 +169,9 @@ const STATUS_MESSAGE: Partial<Record<OrderStatus, [string, string]>> = {
 
 export async function setStatus(orderId: string, next: OrderStatus, by: string): Promise<void> {
   const order = await getOrder(orderId);
-  if (!NEXT_STATUSES[order.status].includes(next)) throw new AppError(`Cannot change from ${order.status} to ${next}.`, 409);
+  // An unpaid walk-in entered by mistake can be voided even though it is already served.
+  const voiding = next === "cancelled" && order.walkIn && order.paymentStatus === "unpaid" && order.status !== "cancelled";
+  if (!voiding && !NEXT_STATUSES[order.status].includes(next)) throw new AppError(`Cannot change from ${order.status} to ${next}.`, 409);
   const refund = next === "cancelled" && order.paymentStatus === "paid";
   await change(order, by, next, refund);
   const [title, text] = STATUS_MESSAGE[next]!;

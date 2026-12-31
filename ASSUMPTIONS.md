@@ -21,3 +21,8 @@
 - A stock count correction changes quantity only and does not count in profit. Log losses as waste so they do.
 - Opening quantity is entered when an ingredient is created; after that only movements change it.
 - Ingredients with history cannot be deleted.
+
+## Sales and profit
+- The business day is decided in NEXT_PUBLIC_TIME_ZONE, from the time payment was confirmed.
+- A walk-in sale uses the menu total unless the owner types a different amount. Unpaid walk-ins can be voided.
+- "Best sellers" counts paid, not refunded, orders.

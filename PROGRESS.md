@@ -10,6 +10,6 @@ Never delete the owner's data or files. Never commit secrets.
 - [x] Phase 3: Orders and checkout
 - [x] Phase 4: Store admin
 - [x] Phase 5: Stock and expenses
-- [ ] Phase 6: Sales and profit
+- [x] Phase 6: Sales and profit
 - [ ] Phase 7: Notifications and extras
 - [ ] Phase 8: Hardening and launch
