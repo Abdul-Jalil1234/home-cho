@@ -10,3 +10,8 @@
 - Private records use IDs containing a dot, which Sanity never serves without a token. A private dataset is still recommended.
 - Uploads are limited to 4 MB because Vercel limits request bodies to about 4.5 MB. Larger videos can be added in /studio.
 - Blog bodies are plain text with blank lines between paragraphs.
+
+## Orders
+- Status flow: placed, preparing, ready, completed (steps may be skipped forward), or cancelled before completion.
+- Cancelling a paid order records a refund (negative sale dated that day) in the same step, so earlier days never change. A completed order can be refunded separately.
+- Online orders need sign-in; reward points are awarded when payment is confirmed and reversed on refund. Points are not redeemable yet.
