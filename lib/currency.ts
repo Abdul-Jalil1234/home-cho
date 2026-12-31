@@ -17,8 +17,3 @@ export function formatCurrency(
   }).format(Number.isFinite(value) ? value : 0);
 }
 
-/** The free-shipping threshold, formatted for display copy, e.g. "$100". */
-export const FREE_SHIPPING_LABEL = formatCurrency(
-  siteConfig.shipping.freeThreshold,
-  { minimumFractionDigits: 0, maximumFractionDigits: 0 }
-);

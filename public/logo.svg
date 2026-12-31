@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 60" role="img" aria-label="Home Cho">
+  <rect width="56" height="56" y="2" rx="14" fill="#e00024"/>
+  <path d="M10 30 28 14l18 16v18H10z" fill="#fff"/><circle cx="28" cy="37" r="7" fill="#e00024"/>
+  <text x="66" y="40" font-family="Arial,sans-serif" font-size="28" font-weight="800" fill="#111">Home <tspan fill="#e00024">Cho</tspan></text>
+</svg>

@@ -1,36 +1,9 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
+import { siteConfig } from "@/config/site";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [
-      {
-        userAgent: "*",
-        allow: "/",
-        disallow: [
-          "/api/",
-          "/admin/",
-          "/employee/",
-          "/user/",
-          "/dashboard/",
-          "/studio/",
-          "/_next/",
-          "/checkout/",
-        ],
-      },
-      {
-        userAgent: "Googlebot",
-        allow: "/",
-        disallow: [
-          "/api/",
-          "/admin/",
-          "/employee/",
-          "/user/",
-          "/dashboard/",
-          "/studio/",
-          "/checkout/",
-        ],
-      },
-    ],
-    sitemap: `${process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"}/sitemap.xml`,
+    rules: { userAgent: "*", allow: "/", disallow: ["/admin", "/finance", "/account", "/checkout", "/api", "/studio"] },
+    sitemap: `${siteConfig.url}/sitemap.xml`,
   };
 }

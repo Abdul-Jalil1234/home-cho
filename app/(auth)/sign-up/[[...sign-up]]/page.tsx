@@ -1,7 +1,6 @@
 "use client";
 
 
-import { FREE_SHIPPING_LABEL } from "@/lib/currency";
 import { SignUp } from "@clerk/nextjs";
 import { motion } from "motion/react";
 import Link from "next/link";
@@ -13,29 +12,15 @@ import { useSearchParams } from "next/navigation";
 
 const SignUpPage = () => {
   const searchParams = useSearchParams();
-  const redirectTo = searchParams.get("redirectTo");
+  const requested = searchParams.get("redirectTo");
+  // Only same-site paths, so the link cannot send people elsewhere.
+  const redirectTo = requested && /^\/(?![/\\])/.test(requested) ? requested : null;
 
   const benefits = [
-    {
-      icon: Gift,
-      title: "Welcome Bonus",
-      description: "Get 10% off your first order when you sign up",
-    },
-    {
-      icon: ShoppingBag,
-      title: "Exclusive Deals",
-      description: "Access member-only discounts and early sales",
-    },
-    {
-      icon: Truck,
-      title: "Free Shipping",
-      description: `Enjoy free shipping on orders over ${FREE_SHIPPING_LABEL}`,
-    },
-    {
-      icon: CreditCard,
-      title: "Secure Payments",
-      description: "Multiple payment options with bank-level security",
-    },
+    { icon: ShoppingBag, title: "Order online", description: "Pick your dishes and collect them on campus" },
+    { icon: Truck, title: "Live updates", description: "We tell you when your food is preparing and ready" },
+    { icon: CreditCard, title: "Easy payment", description: "Pay in person or by bank transfer" },
+    { icon: Gift, title: "Reward points", description: "Earn points every time you order" },
   ];
 
   return (
@@ -76,9 +61,7 @@ const SignUpPage = () => {
                   Join {contactConfig.company.name}
                 </h1>
                 <p className="text-lg text-dark-text mb-8 leading-relaxed">
-                  Create your account today and unlock exclusive benefits,
-                  personalized recommendations, and seamless shopping
-                  experiences.
+                  Create an account to order ahead and follow your food.
                 </p>
               </motion.div>
 
@@ -107,38 +90,6 @@ const SignUpPage = () => {
                 ))}
               </div>
 
-              {/* Trust Indicators */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.6, delay: 0.8 }}
-                className="mt-8 p-6 bg-white/85 backdrop-blur-md rounded-xl border border-shop_orange/20 shadow-sm"
-              >
-                <div className="text-center">
-                  <p className="text-sm text-dark-text mb-3">
-                    <strong className="text-shop_dark_green text-base">
-                      Trusted by 50,000+ customers
-                    </strong>
-                  </p>
-                  <div className="flex justify-center items-center gap-3">
-                    <div className="flex">
-                      {[...Array(5)].map((_, i) => (
-                        <svg
-                          key={i}
-                          className="w-5 h-5 text-yellow-400 fill-current"
-                          viewBox="0 0 20 20"
-                        >
-                          <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z" />
-                        </svg>
-                      ))}
-                    </div>
-                    <span className="text-sm text-dark-text font-medium">
-                      4.8/5 average rating
-                    </span>
-                  </div>
-                </div>
-              </motion.div>
-
               {/* Support Contact */}
               <motion.div
                 initial={{ opacity: 0 }}
@@ -149,10 +100,10 @@ const SignUpPage = () => {
                 <p className="text-sm text-dark-text">
                   Questions? Contact us at{" "}
                   <a
-                    href={`mailto:${contactConfig.emails.support}`}
+                    href={`mailto:${contactConfig.company.email}`}
                     className="text-shop_light_green hover:text-shop_dark_green font-medium transition-colors duration-200"
                   >
-                    {contactConfig.emails.support}
+                    {contactConfig.company.email}
                   </a>
                 </p>
               </motion.div>
@@ -181,8 +132,8 @@ const SignUpPage = () => {
                         ? `?redirectTo=${encodeURIComponent(redirectTo)}`
                         : ""
                     }`}
-                    forceRedirectUrl={redirectTo || "/user/dashboard"}
-                    fallbackRedirectUrl={redirectTo || "/user/dashboard"}
+                    forceRedirectUrl={redirectTo || "/account"}
+                    fallbackRedirectUrl={redirectTo || "/account"}
                   />
                 </div>
 

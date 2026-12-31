@@ -3,7 +3,7 @@ import { contactConfig } from "@/config/contact";
 
 export const metadata: Metadata = {
   title: `Authentication - ${contactConfig.company.name}`,
-  description: `Sign in or create an account with ${contactConfig.company.name} to access exclusive deals, track orders, and enjoy personalized shopping experiences.`,
+  description: `Sign in or create an account with ${contactConfig.company.name} to order food and track your orders.`,
   keywords: [
     "sign in",
     "sign up",

@@ -1,37 +1,46 @@
+import "server-only";
+import { cache } from "react";
 import { NextResponse } from "next/server";
-import { auth, clerkClient } from "@clerk/nextjs/server";
-import { isUserAdmin } from "@/lib/adminUtils";
+import { redirect } from "next/navigation";
+import { currentUser } from "@clerk/nextjs/server";
+import { isUserAdmin } from "./adminUtils";
 
-type AdminCheck =
-  | { ok: true; userId: string; email: string }
-  | { ok: false; response: NextResponse };
+export type Viewer = { userId: string; email: string; name: string; isAdmin: boolean };
 
-/**
- * Server-side guard for admin-only API routes.
- * Verifies the Clerk session and that the primary email is in NEXT_PUBLIC_ADMIN_EMAIL.
- */
-export async function requireAdmin(): Promise<AdminCheck> {
-  const { userId } = await auth();
-  if (!userId) {
-    return {
-      ok: false,
-      response: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
-    };
-  }
+/** The signed-in user. Admin rights require a verified email listed in ADMIN_EMAILS. */
+export const getViewer = cache(async (): Promise<Viewer | null> => {
+  const user = await currentUser();
+  if (!user) return null;
+  const primary = user.primaryEmailAddress;
+  const email = primary?.emailAddress.toLowerCase() ?? "";
+  const verified = primary?.verification?.status === "verified";
+  return {
+    userId: user.id,
+    email,
+    name: [user.firstName, user.lastName].filter(Boolean).join(" ") || email,
+    isAdmin: verified && isUserAdmin(email),
+  };
+});
 
-  const clerk = await clerkClient();
-  const user = await clerk.users.getUser(userId);
-  const email = user.primaryEmailAddress?.emailAddress?.toLowerCase();
+type Guard = { ok: true; viewer: Viewer } | { ok: false; response: NextResponse };
 
-  if (!email || !isUserAdmin(email)) {
-    return {
-      ok: false,
-      response: NextResponse.json(
-        { error: "Forbidden - Admin access required" },
-        { status: 403 }
-      ),
-    };
-  }
+export async function requireUser(): Promise<Guard> {
+  const viewer = await getViewer();
+  return viewer
+    ? { ok: true, viewer }
+    : { ok: false, response: NextResponse.json({ error: "Please sign in." }, { status: 401 }) };
+}
 
-  return { ok: true, userId, email };
+export async function requireAdmin(): Promise<Guard> {
+  const guard = await requireUser();
+  if (!guard.ok || guard.viewer.isAdmin) return guard;
+  return { ok: false, response: NextResponse.json({ error: "Admin access required." }, { status: 403 }) };
+}
+
+/** For pages and layouts. */
+export async function requireAdminPage(): Promise<Viewer> {
+  const viewer = await getViewer();
+  if (!viewer) redirect("/sign-in");
+  if (!viewer.isAdmin) redirect("/access-denied");
+  return viewer;
 }

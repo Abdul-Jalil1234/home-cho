@@ -11,7 +11,9 @@ import { useSearchParams } from "next/navigation";
 
 const SignInPage = () => {
   const searchParams = useSearchParams();
-  const redirectTo = searchParams.get("redirectTo");
+  const requested = searchParams.get("redirectTo");
+  // Only same-site paths, so the link cannot send people elsewhere.
+  const redirectTo = requested && /^\/(?![/\\])/.test(requested) ? requested : null;
 
   const features = [
     {
@@ -21,13 +23,13 @@ const SignInPage = () => {
     },
     {
       icon: Users,
-      title: "Trusted by Thousands",
-      description: "Join our community of satisfied customers",
+      title: "Order ahead",
+      description: "Pick your dishes before you arrive",
     },
     {
       icon: Star,
-      title: "Premium Experience",
-      description: "Access exclusive deals and personalized recommendations",
+      title: "Track your order",
+      description: "Know when your food is ready",
     },
   ];
 
@@ -70,7 +72,7 @@ const SignInPage = () => {
                 </h1>
                 <p className="text-lg text-dark-text mb-8 leading-relaxed">
                   Sign in to access your account, track orders, and enjoy
-                  personalized shopping experiences at{" "}
+                  order food at{" "}
                   {contactConfig.company.name}.
                 </p>
               </motion.div>
@@ -110,10 +112,10 @@ const SignInPage = () => {
                 <p className="text-sm text-dark-text">
                   Need help? Contact our support team at{" "}
                   <a
-                    href={`mailto:${contactConfig.emails.support}`}
+                    href={`mailto:${contactConfig.company.email}`}
                     className="text-shop_light_green hover:text-shop_dark_green font-medium transition-colors duration-200"
                   >
-                    {contactConfig.emails.support}
+                    {contactConfig.company.email}
                   </a>
                 </p>
               </motion.div>
@@ -142,8 +144,8 @@ const SignInPage = () => {
                         ? `?redirectTo=${encodeURIComponent(redirectTo)}`
                         : ""
                     }`}
-                    forceRedirectUrl={redirectTo || "/user/dashboard"}
-                    fallbackRedirectUrl={redirectTo || "/user/dashboard"}
+                    forceRedirectUrl={redirectTo || "/account"}
+                    fallbackRedirectUrl={redirectTo || "/account"}
                   />
                 </div>
               </motion.div>

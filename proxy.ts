@@ -1,64 +1,25 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 
-const isProtectedRoute = createRouteMatcher([
-  "/user(.*)",
-  "/cart(.*)",
-  "/wishlist(.*)",
-  "/success(.*)",
-  "/checkout(.*)",
-  "/settings(.*)",
-  "/admin(.*)",
-]);
-
-const isAdminRoute = createRouteMatcher(["/admin(.*)"]);
-
-// Helper function to check if user is admin
-const isUserAdmin = (userEmail: string | null | undefined): boolean => {
-  if (!userEmail) return false;
-
-  const adminEmailsEnv = process.env.NEXT_PUBLIC_ADMIN_EMAIL;
-  if (!adminEmailsEnv) return false;
-
-  try {
-    const adminEmails = adminEmailsEnv
-      .replace(/[\[\]]/g, "") // Remove brackets if present
-      .split(",")
-      .map((email) => email.trim().toLowerCase())
-      .filter((email) => email.length > 0);
-
-    return adminEmails.includes(userEmail.toLowerCase());
-  } catch (error) {
-    console.error("Error parsing admin emails:", error);
-    return false;
-  }
-};
+const isPrivatePage = createRouteMatcher(["/account(.*)", "/checkout(.*)", "/admin(.*)", "/finance(.*)"]);
+const isApi = createRouteMatcher(["/api/(.*)"]);
 
 export default clerkMiddleware(async (auth, req) => {
-  if (isProtectedRoute(req)) {
-    await auth.protect();
-  }
-
-  // Additional check for admin routes
-  if (isAdminRoute(req)) {
-    const { userId } = await auth();
-
-    if (!userId) {
-      return NextResponse.redirect(new URL("/sign-in", req.url));
+  // Reject cross-site writes to the API (CSRF defence in depth).
+  if (isApi(req) && !["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+    const origin = req.headers.get("origin");
+    const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
+    if (origin && new URL(origin).host !== host) {
+      return NextResponse.json({ error: "Cross-site request blocked." }, { status: 403 });
     }
-
-    // Get user's email from Clerk
-    // Note: In middleware, we can't easily access the full user object
-    // The client-side check in the admin page component will handle the detailed verification
-    // This middleware primarily ensures authentication is required for admin routes
   }
+  // Sign-in gate only. Admin rights are checked in layouts and in every API route.
+  if (isPrivatePage(req)) await auth.protect();
 });
 
 export const config = {
   matcher: [
-    // Skip Next.js internals and all static files, unless found in search params
-    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
-    // Always run for API routes
+    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest|mp4|webm)).*)",
     "/(api|trpc)(.*)",
   ],
 };
