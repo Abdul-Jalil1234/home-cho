@@ -15,3 +15,9 @@
 - Status flow: placed, preparing, ready, completed (steps may be skipped forward), or cancelled before completion.
 - Cancelling a paid order records a refund (negative sale dated that day) in the same step, so earlier days never change. A completed order can be refunded separately.
 - Online orders need sign-in; reward points are awarded when payment is confirmed and reversed on refund. Points are not redeemable yet.
+
+## Stock
+- Cost per unit is a weighted average, updated on restock. Each movement keeps the cost at the time it was made.
+- A stock count correction changes quantity only and does not count in profit. Log losses as waste so they do.
+- Opening quantity is entered when an ingredient is created; after that only movements change it.
+- Ingredients with history cannot be deleted.
