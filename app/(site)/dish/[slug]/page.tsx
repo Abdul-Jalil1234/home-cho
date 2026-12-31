@@ -4,6 +4,9 @@ import Container from "@/components/Container";
 import { OrderButton, WishButton } from "@/components/dish/DishButtons";
 import { DishGrid } from "@/components/dish/DishCard";
 import Gallery from "@/components/dish/Gallery";
+import Reviews, { type Review } from "@/components/dish/Reviews";
+import { getViewer } from "@/lib/adminAuth";
+import { db } from "@/lib/db";
 import { formatCurrency } from "@/lib/currency";
 import { getDish, getDishes } from "@/lib/queries";
 
@@ -18,6 +21,10 @@ export default async function DishPage({ params }: Props) {
   const dish = await getDish((await params).slug);
   if (!dish) notFound();
   const related = (await getDishes()).filter((d) => d._id !== dish._id && d.category?._id === dish.category?._id).slice(0, 4);
+  const [reviews, viewer] = await Promise.all([
+    db().fetch<Review[]>(`*[_type == "review" && dish._ref == $id] | order(createdAt desc)[0...30]{_id, author, rating, comment}`, { id: dish._id }),
+    getViewer(),
+  ]);
   return (
     <Container className="py-8 space-y-12">
       <div className="grid gap-8 md:grid-cols-2">
@@ -46,6 +53,7 @@ export default async function DishPage({ params }: Props) {
           </dl>
         </div>
       </div>
+      <Reviews dishId={dish._id} reviews={reviews} isAdmin={viewer?.isAdmin ?? false} />
       {related.length > 0 && (
         <section className="space-y-4">
           <h2 className="text-xl font-bold text-shop_dark_green">You may also like</h2>
