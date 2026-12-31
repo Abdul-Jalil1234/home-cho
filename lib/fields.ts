@@ -14,6 +14,8 @@ export type Field = {
   /** Sanity document type a "ref" field points to. */
   to?: string;
   help?: string;
+  /** Can be set when the record is created, never edited afterwards. */
+  createOnly?: boolean;
 };
 
 export type Resource = {
@@ -82,7 +84,7 @@ export const FINANCE_RESOURCES: Record<string, Resource> = {
     fields: [
       f("name", "Name", "text", { required: true, max: 80 }),
       f("unit", "Unit", "select", { required: true, options: UNITS }),
-      f("quantity", "Quantity in stock", "number", { required: true, min: 0, help: "To change stock later use Restock, Issue or Waste" }),
+      f("quantity", "Opening quantity", "number", { required: true, min: 0, createOnly: true, help: "Change stock later with Restock, Issue or Waste" }),
       f("costPerUnit", "Cost per unit", "number", { required: true, min: 0 }),
       f("lowStockLevel", "Low stock level", "number", { required: true, min: 0 }),
     ],

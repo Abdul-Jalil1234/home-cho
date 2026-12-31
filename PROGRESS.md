@@ -8,7 +8,7 @@ Never delete the owner's data or files. Never commit secrets.
 - [x] Phase 1: Foundation
 - [x] Phase 2: Storefront
 - [x] Phase 3: Orders and checkout
-- [ ] Phase 4: Store admin
+- [x] Phase 4: Store admin
 - [ ] Phase 5: Stock and expenses
 - [ ] Phase 6: Sales and profit
 - [ ] Phase 7: Notifications and extras
