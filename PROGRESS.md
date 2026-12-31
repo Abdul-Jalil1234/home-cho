@@ -6,7 +6,7 @@ After each phase: tick it, run `pnpm typecheck`, commit "Phase N: <title>", push
 Never delete the owner's data or files. Never commit secrets.
 
 - [x] Phase 1: Foundation
-- [ ] Phase 2: Storefront
+- [x] Phase 2: Storefront
 - [ ] Phase 3: Orders and checkout
 - [ ] Phase 4: Store admin
 - [ ] Phase 5: Stock and expenses
