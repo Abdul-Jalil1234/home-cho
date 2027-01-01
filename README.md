@@ -86,4 +86,4 @@ Other commands: `pnpm typecheck`, `pnpm lint`, `pnpm test` (profit rule), `pnpm 
 - Recipe quantities are stored on the dish, so in a public dataset they are readable (costs are not).
 - Rate limiting is per server instance. Add a shared store (for example Upstash) if traffic grows.
 
-Original Intermart code is kept in `_intermart/` for reference and is not built.
+The original Intermart code was removed; it is in git history (up to commit 9e3498c).

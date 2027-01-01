@@ -1,7 +1,7 @@
 # Assumptions
 
 ## Project
-- Intermart code and content was moved to `_intermart/` (not deleted) and is excluded from type check and build. Home Cho was rebuilt from it, keeping the theme, fonts, Clerk pages, UI components and server patterns.
+- Home Cho was rebuilt from Intermart, keeping the theme, fonts, Clerk pages, UI components and server patterns. The old code was deleted at the owner's request and is in git history (up to commit 9e3498c).
 - Currency MUR, time zone Indian/Mauritius. Orders are collected on campus: no delivery, fee or tax. Stripe was removed.
 - Admin list is the server-only `ADMIN_EMAILS` (verified emails only).
 - Added dependencies: `server-only` (stops server code reaching the browser), `qrcode` (menu QR code; Intermart had none).
