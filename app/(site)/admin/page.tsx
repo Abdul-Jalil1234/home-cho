@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Stat } from "@/components/dashboard/ui";
 import { requireAdminPage } from "@/lib/adminAuth";
 import { formatCurrency } from "@/lib/currency";
-import { dayKey } from "@/lib/dates";
+import { addDays, dayKey } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { sumMoney } from "@/lib/money";
 
@@ -15,7 +15,7 @@ export default async function Overview() {
       "soldOut": count(*[_type == "dish" && available == false]),
       "recent": *[_type == "order" && placedAt > $since]{placedAt, total, status}
     }`,
-    { since: new Date(Date.now() - 2 * 86_400_000).toISOString() }
+    { since: `${addDays(dayKey(), -2)}T00:00:00Z` }
   );
   const today = data.recent.filter((o) => dayKey(o.placedAt) === dayKey() && o.status !== "cancelled");
   return (

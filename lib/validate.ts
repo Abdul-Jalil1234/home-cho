@@ -91,7 +91,7 @@ export function parseFields(fields: Field[], body: Record<string, unknown>): { s
         break;
       default: {
         const s = str(v, label, field.max ?? 200, required);
-        if (name === "link" && !/^\/(?!\/)/.test(s)) throw new AppError("Link must start with /.");
+        if (name === "link" && !/^\/(?![/\\])/.test(s)) throw new AppError("Link must start with /.");
         set[name] = s;
       }
     }

@@ -9,7 +9,7 @@ export default clerkMiddleware(async (auth, req) => {
   if (isApi(req) && !["GET", "HEAD", "OPTIONS"].includes(req.method)) {
     const origin = req.headers.get("origin");
     const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
-    if (origin && new URL(origin).host !== host) {
+    if (origin && (!URL.canParse(origin) || new URL(origin).host !== host)) {
       return NextResponse.json({ error: "Cross-site request blocked." }, { status: 403 });
     }
   }

@@ -1,53 +1,89 @@
-# Intermart Store
+# Home Cho
 
-A full-featured, **white-label** e-commerce storefront (Next.js 16, Clerk, Sanity, Stripe).
-Ships configured for **Intermart** (red & black, "Partenaire Intermarché") and can be re-branded
-for any other shop by editing environment variables only — no code changes.
+Online ordering and operations for a small campus restaurant: customer menu and checkout, store admin at `/admin`, stock and finance at `/finance`. Next.js 16, Clerk, Sanity, Tailwind CSS 4.
 
-## Features
-- Storefront: categories, brands, search, filters, wishlist, cart, checkout (Cash on delivery / Stripe), reviews, blog, spin & win, reward points
-- Customer area: orders, addresses, notifications bell, profile
-- Admin dashboard: real analytics, orders, users, reviews, notifications, **product add / edit / delete with image upload straight into Sanity**
-- **FastBot** chat widget: order lookup, product availability, shipping & store info
-- **Real-time-feeling notifications & emails** (see below)
-- Server-side price/shipping/tax calculation, admin-guarded API routes, security headers
+## Run it
+Needs Node 22+ and pnpm.
 
-## Quick start
 ```bash
 pnpm install
-cp .env.example .env.local      # fill it in (see SETUP.md)
-pnpm seed                        # optional: demo supermarket catalogue with real photos
-pnpm dev                         # http://localhost:3000
+cp .env.example .env.local   # fill in the values below
+pnpm seed                    # 8 dishes, ingredients, 2 posts (never overwrites)
+pnpm dev                     # http://localhost:3000
 ```
 
-## Switching to another store
-Everything brand-specific lives in `.env.example` → copy it to `.env.local` (and to Vercel env vars):
+Other commands: `pnpm typecheck`, `pnpm lint`, `pnpm test` (profit rule), `pnpm build`, `pnpm seed:dry`.
 
-| Variable | Purpose |
+## Environment variables
+**Required**
+
+| Variable | What it is |
 |---|---|
-| `NEXT_PUBLIC_COMPANY_NAME`, `_BRANCH`, `_TAGLINE`, `_DESCRIPTION` | Name shown everywhere (header, emails, SEO, FastBot) |
-| `NEXT_PUBLIC_COMPANY_LOGO` (+ `_WIDTH` / `_HEIGHT`) | Put the new logo in `public/` and point to it |
-| `NEXT_PUBLIC_COMPANY_EMAIL`, `_PHONE`, `_ADDRESS`, `_CITY`, `_BUSINESS_HOURS_*`, `NEXT_PUBLIC_SUPPORT_EMAIL`, social URLs | Contact page, footer, FAQ, emails |
-| `NEXT_PUBLIC_BRAND_PRIMARY`, `_PRIMARY_HOVER`, `_DARK`, `_DARK_HOVER`, `_ACCENT`, `_TINT`, `_PRIMARY_SOFT` | Brand colours |
-| `NEXT_PUBLIC_CURRENCY_CODE`, `NEXT_PUBLIC_LOCALE` | Currency formatting & Stripe currency |
-| `NEXT_PUBLIC_FREE_SHIPPING_THRESHOLD`, `NEXT_PUBLIC_SHIPPING_FEE`, `TAX_AMOUNT`, `NEXT_PUBLIC_PRICE_BREAKPOINTS` | Delivery, tax and price-filter rules |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Clerk API keys |
+| `ADMIN_EMAILS` | Owner emails, comma separated (server only) |
+| `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET` | Sanity project and dataset |
+| `SANITY_API_TOKEN` | Sanity token with Editor rights (server only) |
+| `NEXT_PUBLIC_BASE_URL` | Site address; used in emails and the QR code |
 
-Also replace `public/logo.png`, `app/icon.png` and `app/favicon.ico` with the new brand's images.
-Seed script company data is driven by the same variables.
+**Needed for a feature**
 
-## Real-time notifications and emails
-- **Emails** are sent immediately: right after an order is placed (confirmation) and whenever a notification is created or an order status changes (via `after()` so the customer's response is never delayed).
-- **In-app notifications**: the bell polls a tiny endpoint (`/api/user/notifications/unread-count`) every `NEXT_PUBLIC_NOTIFICATION_POLL_SECONDS` seconds (default 15, paused when the tab is hidden) and shows a toast when something new arrives.
-- Serverless hosting (Vercel) can't hold WebSocket connections. For true instant push, plug in Pusher, Ably or Firebase Cloud Messaging and trigger it from `lib/notificationService.ts`.
+| Variable | Feature |
+|---|---|
+| `SENDER_EMAIL_ADDRESS`, `GMAIL_APP_PASSWORD` | All email |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` | Email via OAuth2, instead of the app password |
+| `BANK_NAME`, `BANK_ACCOUNT_NAME`, `BANK_ACCOUNT_NUMBER` | Bank transfer (or set them in `/admin/settings`, which wins) |
+| `CRON_SECRET` | Daily summary email |
+
+**Optional** (defaults in `config/site.ts` and `config/contact.ts`)
+
+| Variables | Purpose |
+|---|---|
+| `NEXT_PUBLIC_COMPANY_NAME`, `_BRANCH`, `_TAGLINE`, `_DESCRIPTION`, `_LOGO`, `_LOGO_WIDTH`, `_LOGO_HEIGHT` | Identity |
+| `NEXT_PUBLIC_COMPANY_EMAIL`, `_PHONE`, `_ADDRESS`, `_CITY`, `_BUSINESS_HOURS_WEEKDAY`, `_BUSINESS_HOURS_WEEKEND` | Contact details |
+| `NEXT_PUBLIC_FACEBOOK_URL`, `NEXT_PUBLIC_INSTAGRAM_URL`, `NEXT_PUBLIC_PICKUP_LOCATION` | Links and pickup point |
+| `NEXT_PUBLIC_CURRENCY_CODE` (MUR), `NEXT_PUBLIC_LOCALE`, `NEXT_PUBLIC_TIME_ZONE` | Money and business day |
+| `NEXT_PUBLIC_POINTS_PER_AMOUNT`, `NEXT_PUBLIC_NOTIFICATION_POLL_SECONDS` | Reward points, bell refresh |
+| `NEXT_PUBLIC_BRAND_PRIMARY`, `_PRIMARY_HOVER`, `_DARK`, `_DARK_HOVER`, `_ACCENT`, `_TINT`, `_PRIMARY_SOFT` | Colours |
+| `NEXT_PUBLIC_SANITY_API_VERSION`, `NEXT_PUBLIC_CLERK_SIGN_IN_URL`, `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | Service settings |
+
+## First admin
+1. Put your email in `ADMIN_EMAILS` and restart (or redeploy).
+2. Sign up on the site with that email and verify it.
+3. Open the account menu: **Store admin** and **Stock and finance** appear.
+
+## Daily use
+- `/admin`: confirm payments, move orders through preparing, ready and completed, edit dishes, blog, banners, settings, menu QR code.
+- `/finance`: record restocks, kitchen issues, waste, expenses and walk-in sales; read profit and export CSV.
+- Profit = sales - (stock used + maintenance + other expenses), in `lib/finance.ts`.
+
+## Deployment checklist
+**Sanity**
+- [ ] Create a project and dataset (a private dataset if your plan allows it).
+- [ ] Create an Editor token.
+- [ ] Add your local and live URLs to CORS origins (with credentials) so `/studio` works.
+
+**Clerk**
+- [ ] Create an application with email sign-in and email verification on.
+- [ ] Use production keys (`pk_live_`, `sk_live_`) on the live domain.
+
+**Email**
+- [ ] Turn on 2-step verification for the Gmail account and create an app password.
+
+**Vercel**
+- [ ] Import the repository and add every variable above for Production and Preview.
+- [ ] Set `NEXT_PUBLIC_BASE_URL` to the live domain, then redeploy (`NEXT_PUBLIC_*` values are fixed at build time).
+- [ ] The daily summary runs at 15:00 UTC (19:00 Mauritius) from `vercel.json`.
+
+**Before opening**
+- [ ] Run `pnpm seed` once, then replace demo dishes, prices, stock levels and photos.
+- [ ] Fill in bank details and pickup location in `/admin/settings`.
+- [ ] Place a test order and check the emails.
 
 ## Security notes
-- Prices, shipping and tax are recomputed on the server from Sanity; the browser's totals are ignored.
-- All `/api/admin/*` routes require an admin (`NEXT_PUBLIC_ADMIN_EMAIL`).
-- Stripe webhook verifies signatures; set `STRIPE_WEBHOOK_SECRET`.
-- The "Clerk payment" method is a placeholder with no processor: only admins can mark such orders paid.
-- Add rate limiting (e.g. Upstash) to `/api/chat`, `/api/contact`, `/api/newsletter` before heavy traffic.
+- Admin pages and every admin or finance API check the signed-in, verified email on the server.
+- Prices and totals are calculated on the server. Customers can read only their own orders.
+- Orders, payments, stock and customer records use IDs that Sanity does not serve without a token.
+- Recipe quantities are stored on the dish, so in a public dataset they are readable (costs are not).
+- Rate limiting is per server instance. Add a shared store (for example Upstash) if traffic grows.
 
-## Deploy
-Push to GitHub, import in Vercel, add the env vars from `.env.example`, set `NEXT_PUBLIC_BASE_URL` to your domain and register the Stripe webhook at `/api/webhook`.
-
-More guides are in `docs/`.
+Original Intermart code is kept in `_intermart/` for reference and is not built.

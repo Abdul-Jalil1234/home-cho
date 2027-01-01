@@ -88,7 +88,7 @@ export default function Sales() {
       <section className="space-y-2">
         <div className="flex justify-between">
           <h2 className="text-lg font-bold">Payments ledger</h2>
-          <a href="/api/finance/export?kind=payments" className="text-sm font-semibold text-shop_light_green">Export CSV</a>
+          <a href="/api/finance/export?kind=payments" download className="text-sm font-semibold text-shop_light_green">Export CSV</a>
         </div>
         <Table
           head={["Date", "Order", "Method", "Amount", "Status", "Confirmed by", "Actions"]}

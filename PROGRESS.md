@@ -12,4 +12,8 @@ Never delete the owner's data or files. Never commit secrets.
 - [x] Phase 5: Stock and expenses
 - [x] Phase 6: Sales and profit
 - [x] Phase 7: Notifications and extras
-- [ ] Phase 8: Hardening and launch
+- [x] Phase 8: Hardening and launch
+
+## State after Phase 8
+- All phases built. Type check, lint, unit tests and production build pass.
+- Not yet run against real Clerk, Sanity or Gmail accounts: do the manual test checklist with real keys and fix what it finds.

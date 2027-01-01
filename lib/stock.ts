@@ -63,5 +63,6 @@ export async function recordMovement(input: {
       createdAt: new Date().toISOString(),
     })
     .commit();
-  await checkLowStock(item._id);
+  // The movement is saved: a failed alert must not make the user record it twice.
+  await checkLowStock(item._id).catch((e) => console.error("Low stock check failed:", e));
 }
