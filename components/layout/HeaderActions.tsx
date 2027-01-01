@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { SignedIn, SignedOut, UserButton } from "@clerk/nextjs";
+import { Show, UserButton } from "@clerk/nextjs";
 import { Heart, LayoutDashboard, ShoppingBag, UserRound, Wallet } from "lucide-react";
 import { useCart } from "@/store";
 import { useMounted } from "@/components/useMounted";
@@ -29,7 +29,7 @@ export default function HeaderActions({ isAdmin }: { isAdmin: boolean }) {
         <ShoppingBag className="w-5 h-5" />
         {mounted && cartCount > 0 && <Badge n={cartCount} />}
       </Link>
-      <SignedIn>
+      <Show when="signed-in">
         <NotificationBell />
         <UserButton>
           <UserButton.MenuItems>
@@ -38,12 +38,12 @@ export default function HeaderActions({ isAdmin }: { isAdmin: boolean }) {
             {isAdmin && <UserButton.Link label="Stock and finance" href="/finance" labelIcon={<Wallet className="w-4 h-4" />} />}
           </UserButton.MenuItems>
         </UserButton>
-      </SignedIn>
-      <SignedOut>
+      </Show>
+      <Show when="signed-out">
         <Link href="/sign-in" className="bg-shop_btn_dark_green text-white px-3 py-1.5 rounded text-xs font-semibold">
           Sign In
         </Link>
-      </SignedOut>
+      </Show>
     </div>
   );
 }
