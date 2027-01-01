@@ -26,3 +26,7 @@
 - The business day is decided in NEXT_PUBLIC_TIME_ZONE, from the time payment was confirmed.
 - A walk-in sale uses the menu total unless the owner types a different amount. Unpaid walk-ins can be voided.
 - "Best sellers" counts paid, not refunded, orders.
+
+## Dependencies
+- Next.js upgraded to 16.5.3 and Nodemailer to 10.x for security fixes. Packages only the old Intermart code used were removed from package.json.
+- `pnpm audit` still reports issues inside the Sanity Studio packages (transitive). Fixing them needs the Sanity v5/v6 major upgrade, which was not done.
